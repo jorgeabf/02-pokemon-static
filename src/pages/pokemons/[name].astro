@@ -100,12 +100,14 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
       {/* Vuelve a donde se estaba (la lista, el álbum…): lo hace el script.
           Si no hay de dónde volver dentro de la app (la ficha es la primera
           página, o se llegó desde otra web), sigue el enlace: la lista, en
-          este Pokémon, que da un saltito como con los saltos */}
+          este Pokémon, que da un saltito como con los saltos. Este, el corazón
+          y las flechas, de 48 px (size-12), lo mínimo de Android para un dedo;
+          los iconos siguen en 40 */}
       <a
         id='btn-back'
         href={`/pokemons/#pokemon-${id}`}
         aria-label='Volver'
-        class='btn'
+        class='btn size-12'
       >
         <Icon
           name='arrow-left'
@@ -120,7 +122,7 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
         id='btn-favorite'
         aria-label='Favorito'
         aria-pressed='false'
-        class='hover:animate-pulse'
+        class='size-12 grid place-content-center hover:animate-pulse'
         data-name={name}
         data-id={id}
         data-spoken={spokenName}
@@ -209,7 +211,7 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
             data-astro-history='replace'
             data-speak={spokenNameOf(previous)}
             aria-label='Anterior'
-            class='btn absolute left-1 top-1/2 -translate-y-1/2'
+            class='btn size-12 absolute left-1 top-1/2 -translate-y-1/2'
           >
             <Icon
               name='arrow-left'
@@ -225,7 +227,7 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
             data-astro-history='replace'
             data-speak={spokenNameOf(next)}
             aria-label='Siguiente'
-            class='btn absolute right-1 top-1/2 -translate-y-1/2'
+            class='btn size-12 absolute right-1 top-1/2 -translate-y-1/2'
           >
             <Icon
               name='arrow-right'
