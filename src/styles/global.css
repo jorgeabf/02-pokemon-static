@@ -51,6 +51,9 @@
   /* Hora de descansar (RestTimer): las «Zzz» de Snorlax dormido suben y se
      apagan, una y otra vez */
   --animate-zzz: zzz 2.5s ease-out infinite;
+  /* Lo que acaba de aparecer no se puede tocar (abajo, en base). Sin
+     motion-safe: no mueve nada */
+  --animate-just-arrived: just-arrived 0.5s;
 
   /* Tres sacudidas con pausa entre ellas, como al capturar en los juegos. El
      móvil vibra con cada una: si cambian los tiempos, cambiar también el
@@ -267,6 +270,13 @@
     }
   }
 
+  @keyframes just-arrived {
+    from,
+    to {
+      pointer-events: none;
+    }
+  }
+
   @keyframes offline-ready {
     from,
     60% {
@@ -336,6 +346,16 @@
   button:not(:disabled),
   [role='button']:not(:disabled) {
     cursor: pointer;
+  }
+
+  /* Un doble toque son dos toques, y el segundo cae en lo que ha traído el
+     primero: borraba un favorito sin preguntar o fallaba en un juego recién
+     abierto. Medio segundo sin poder tocarse: la página nueva, también al
+     cerrarse un diálogo, y los botones de un diálogo al abrirse. El menú
+     queda fuera */
+  body:not(:has(dialog[open])) main,
+  dialog[open] button {
+    animation: var(--animate-just-arrived);
   }
 }
 

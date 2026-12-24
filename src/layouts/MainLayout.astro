@@ -27,12 +27,14 @@ const {
 
 <html
   lang='es'
-  class='scroll-pt-nav touch-pan-x touch-pan-y'
+  class='scroll-pt-nav touch-pan-x touch-pan-y overscroll-contain'
 >
   {/* scroll-pt-nav: al saltar a un ancla, lo que se busca queda debajo del
       menú fijo y no tapado por él. touch-pan-x touch-pan-y: el dedo solo
       mueve la página; con dos dedos o un doble toque no se agranda, porque
-      Ibai no sabría dejarla como estaba */}
+      Ibai no sabría dejarla como estaba. overscroll-contain: en Android,
+      arrastrar hacia abajo no recarga la página, que perdería la partida. Lo
+      lleva también el body: antes de la 140, Chrome lo leía de ahí */}
   <head>
     <meta charset='utf-8' />
     <link
@@ -82,7 +84,7 @@ const {
 
   <body
     class:list={[
-      'bg-slate-800 text-slate-100 select-none',
+      'bg-slate-800 text-slate-100 select-none overscroll-contain',
       { 'flex flex-col h-dvh': fitScreen }
     ]}
   >
@@ -110,6 +112,26 @@ const {
         const target = (event.target as Element).closest<HTMLElement>('[data-speak]')
         if (target?.dataset.speak) speak(target.dataset.speak)
       })
+
+      // La imagen de una tarjeta (data-morph) se convierte en la de la ficha
+      // y, al volver, al revés, con el mismo view-transition-name (a Favoritos
+      // no: Solid pinta sus tarjetas después del cambio). Solo lo lleva la de
+      // ese Pokémon: con las 151 de la lista a la vez, Chrome las prepara
+      // todas en cada cambio de página y, mientras, no hace caso al dedo
+      const nameImage = (page: Document, { pathname }: URL) => {
+        // La de la última vuelta aún lo tiene puesto
+        page.querySelector('[data-morph][style]')?.removeAttribute('style')
+
+        // Los enlaces van sin la barra final, pero la dirección puede llevarla:
+        // Netlify redirige a ella si no contesta el service worker
+        const href = pathname.replace(/\/$/, '')
+        const image = page.querySelector<HTMLElement>(`a[href='${href}'] [data-morph]`)
+        image?.style.setProperty('view-transition-name', image.dataset.morph ?? '')
+      }
+      document.addEventListener('astro:before-preparation', ({ to }) => nameImage(document, to))
+      document.addEventListener('astro:before-swap', ({ from, newDocument }) =>
+        nameImage(newDocument, from)
+      )
 
       // Un niño deja el dedo quieto encima de las cosas: que no se abra el menú
       // de Chrome (descargar la imagen, abrir en otra pestaña…) ni empiece a

@@ -13,6 +13,13 @@ const followFinger = (flashlight: HTMLElement) => {
   // de Chrome y arrastrar la imagen ya los quita MainLayout en toda la app
   flashlight.addEventListener('pointerdown', moveLight)
   flashlight.addEventListener('pointermove', moveLight)
+
+  // Si se levanta el dedo en marcha, Chrome sigue con el impulso, aunque
+  // touch-none no deje moverse a la página, y el toque siguiente solo lo para:
+  // no da click. Sin el gesto no hay impulso
+  flashlight.addEventListener('touchmove', (event) => event.preventDefault(), {
+    passive: false
+  })
 }
 
 // La luz, fuera: todo a oscuras hasta que el dedo la vuelva a mover. A un

@@ -16,6 +16,9 @@ export const GET: APIRoute = () =>
     start_url: '/pokemons/',
     scope: '/',
     display: 'standalone',
+    // Las pantallas están hechas para el móvil de pie: tumbado, los juegos y
+    // la ficha no caben
+    orientation: 'portrait',
     background_color: THEME_COLOR,
     theme_color: THEME_COLOR,
     icons: [

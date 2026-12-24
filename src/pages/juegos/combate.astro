@@ -105,7 +105,7 @@ const drawings = await getPokemonDrawings(BATTLE_ELEMENTS.map(({ starter }) => s
   <script>
     import { BATTLE_ELEMENTS } from 'consts/battle-elements'
     import type { GamePokemon } from 'interfaces/game-pokemon'
-    import { animationsEnd } from 'scripts/animations'
+    import { animationsEnd, untilPlayable } from 'scripts/animations'
     import { createDeck, pickOther } from 'scripts/random'
     import { playSound, speak } from 'scripts/sounds'
 
@@ -187,6 +187,7 @@ const drawings = await getPokemonDrawings(BATTLE_ELEMENTS.map(({ starter }) => s
           playerImage.decode().catch(() => {}),
           rivalImage.decode().catch(() => {})
         ])
+        await untilPlayable(battle)
         if (thisRound !== round) return
 
         setState('appear')

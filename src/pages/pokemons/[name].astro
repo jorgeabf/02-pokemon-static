@@ -117,12 +117,13 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
       <PageTitle>
         {PAGE_TITLE}
       </PageTitle>
-      {/* Al ponerlo lo dice; al quitarlo, pregunta antes (#favorite-dialog) */}
+      {/* Al ponerlo lo dice; al quitarlo, pregunta antes (#favorite-dialog).
+          animate-just-arrived: con un doble toque, lo ponía y preguntaba */}
       <button
         id='btn-favorite'
         aria-label='Favorito'
         aria-pressed='false'
-        class='size-12 grid place-content-center hover:animate-pulse'
+        class='size-12 grid place-content-center hover:animate-pulse aria-pressed:animate-just-arrived'
         data-name={name}
         data-id={id}
         data-spoken={spokenName}
@@ -203,7 +204,9 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
           llevando a donde se estaba antes (la lista, el álbum…). En el #1 no
           hay anterior ni en el #151 siguiente. Al tocarlas dicen el nombre
           del Pokémon al que llevan: el ClientRouter no cambia de documento,
-          así que la voz sigue mientras cambia la página */}
+          así que la voz sigue mientras cambia la página. pointer-events-auto:
+          se pueden tocar nada más llegar (just-arrived, en global.css), para
+          pasar varios seguidos */}
       {
         previous && (
           <a
@@ -211,7 +214,7 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
             data-astro-history='replace'
             data-speak={spokenNameOf(previous)}
             aria-label='Anterior'
-            class='btn size-12 absolute left-1 top-1/2 -translate-y-1/2'
+            class='btn size-12 absolute left-1 top-1/2 -translate-y-1/2 pointer-events-auto'
           >
             <Icon
               name='arrow-left'
@@ -227,7 +230,7 @@ const shinyAnimatedSrc = getShinyAnimatedUrl(id)
             data-astro-history='replace'
             data-speak={spokenNameOf(next)}
             aria-label='Siguiente'
-            class='btn size-12 absolute right-1 top-1/2 -translate-y-1/2'
+            class='btn size-12 absolute right-1 top-1/2 -translate-y-1/2 pointer-events-auto'
           >
             <Icon
               name='arrow-right'

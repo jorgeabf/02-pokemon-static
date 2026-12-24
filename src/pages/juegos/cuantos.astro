@@ -85,7 +85,7 @@ const PLACES = 20
     <div class='grid grid-cols-2 gap-4'>
       <button
         id='count-ask'
-        aria-label='Repetir la pregunta'
+        aria-label='Repetir'
         class='btn-big bg-sky-600 hover:bg-sky-700'
       >
         <Icon
@@ -168,6 +168,8 @@ const PLACES = 20
       let choices: number[] = []
       // Si ya ha tocado una respuesta que no era: entonces no va al álbum
       let missed = false
+      // Lo que añade el álbum a la frase al acertar, si es nuevo o trae medalla
+      let reward = ''
       // Cada pregunta es otra ronda: lo que quedara de la anterior se descarta
       let round = 0
 
@@ -188,8 +190,7 @@ const PLACES = 20
         )
       }
 
-      // reward: lo que añade el álbum, si es nuevo o trae medalla
-      const sayFound = (reward = '') => {
+      const sayFound = () => {
         const [first, second] = groups
 
         if (!first) return
@@ -202,11 +203,18 @@ const PLACES = 20
         playSound(cry)
       }
 
+      // El botón azul: la pregunta o, ya acertado, que ha acertado
+      const repeat = () => {
+        if (getState() === 'found') sayFound()
+        else ask()
+      }
+
       // Cada grupo, en sitios al azar de su zona (al contar, todo el prado), y
       // las respuestas: la buena y otras dos cerca, de menor a mayor
       const showRound = () => {
         round++
         missed = false
+        reward = ''
         clearAlbumReward(prize)
         cry.onended = null
         speechSynthesis.cancel()
@@ -274,7 +282,8 @@ const PLACES = 20
       }
 
       const choose = async (answer: HTMLButtonElement, n: number) => {
-        // Ya acertado: tocar la buena lo vuelve a decir
+        // Ya acertado: tocar la buena lo vuelve a decir, con el premio (un
+        // doble toque corta la primera vez)
         if (getState() === 'found') {
           if (n === total) sayFound()
           return
@@ -283,7 +292,8 @@ const PLACES = 20
         // A la primera, van al álbum (al sumar, los dos)
         if (n === total) {
           setState('found')
-          sayFound(missed ? '' : rewardAlbum(prize, groups.map(({ pokemon }) => pokemon.id)))
+          if (!missed) reward = rewardAlbum(prize, groups.map(({ pokemon }) => pokemon.id))
+          sayFound()
           return
         }
 
@@ -305,7 +315,7 @@ const PLACES = 20
       answers.forEach((answer, index) =>
         answer.addEventListener('click', () => choose(answer, choices[index]))
       )
-      btnAsk.addEventListener('click', ask)
+      btnAsk.addEventListener('click', repeat)
       btnNext.addEventListener('click', () => {
         showRound()
         ask()

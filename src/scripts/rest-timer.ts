@@ -1,5 +1,5 @@
 import { pickSome } from 'scripts/random'
-import { canSpeak, speak } from 'scripts/sounds'
+import { canSpeak, playSound, speak } from 'scripts/sounds'
 
 // «Hora de descansar»: el adulto pone un tiempo y, al acabar, Snorlax se
 // duerme y no deja jugar hasta que el adulto lo quita. La hora se guarda en
@@ -73,7 +73,23 @@ const fallAsleep = () => {
   // pulsado a Snorlax no la abriría encima porque ya está abierta
   adultDialog()?.close()
   lock.showModal()
+  // El grito que esté sonando se para, y vuelve a sonar al despertarlo: si
+  // acabara ahora, el juego hablaría y cortaría esta frase
+  const cries = [...document.querySelectorAll('audio')].filter(({ paused }) => !paused)
+  cries.forEach((cry) => cry.pause())
   if (canSpeak()) speak('¡A descansar! Snorlax se ha dormido')
+  untilAwake().then(() => cries.forEach(playSound))
+}
+
+// Espera a que despierten a Snorlax; si no duerme, a nada. En bucle, porque
+// el «atrás» de Android puede cerrarlo dormido y entonces se vuelve a abrir
+// (abajo, en close)
+export const untilAwake = async () => {
+  const lock = lockDialog()
+
+  while (lock?.open) {
+    await new Promise((resolve) => lock.addEventListener('close', resolve, { once: true }))
+  }
 }
 
 // El aviso, una vez por cada tiempo que se pone (endsAt), aunque se cambie de

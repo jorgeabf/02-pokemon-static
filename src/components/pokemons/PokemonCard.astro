@@ -20,11 +20,10 @@ const image = await getPokemonImage(id)
   <article class='bg-slate-900 border border-slate-600 p-4 rounded-2xl relative'>
     <slot />
 
-    {/* Pasa a la imagen de la ficha (transition:name allí) con el mismo
-        view-transition-name. Aquí va en style y no con transition:name, que
-        añade 2,4 KB de <style> por tarjeta: 358 KB con las 151 de la lista */}
+    {/* Se convierte en la imagen de la ficha (transition:name allí) y, al
+        volver, al revés: MainLayout le pone ese nombre al cambiar de página */}
     <img
-      style={`view-transition-name: ${name}-image`}
+      data-morph={`${name}-image`}
       src={image}
       alt={`Imagen de ${spanishName}`}
       class='mx-auto'
