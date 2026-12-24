@@ -42,7 +42,7 @@ const FavoritePokemonCard: Component<Props> = ({
           width={140}
           height={140}
           class='mx-auto'
-          style={{ 'view-transition-name': `${pokemon.name}-image` }}
+          data-morph={`${pokemon.name}-image`}
         />
         <h3 class='capitalize'>{spanishName}</h3>
       </a>
