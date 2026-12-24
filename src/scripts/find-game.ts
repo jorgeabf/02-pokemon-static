@@ -33,6 +33,8 @@ const handleFind = () => {
   let shown: GamePokemon[] = []
   // Si ya ha tocado uno que no era: entonces no va al álbum
   let missed = false
+  // Lo que añade el álbum a la frase al acertar, si es nuevo o trae medalla
+  let reward = ''
   // Cada pregunta es otra ronda: lo que quedara de la anterior se descarta
   let round = 0
 
@@ -45,17 +47,23 @@ const handleFind = () => {
     if (target) speak(`¿Dónde está ${target.spokenName}?`)
   }
 
-  // reward: lo que añade el álbum, si es nuevo o trae medalla
-  const sayFound = ({ spokenName }: GamePokemon, reward = '') => {
+  const sayFound = ({ spokenName }: GamePokemon) => {
     speechSynthesis.cancel()
     cry.onended = () => speak(`¡Muy bien! ¡Es ${spokenName}!${reward}`)
     playSound(cry)
+  }
+
+  // El botón azul: la pregunta o, ya encontrado, que lo ha encontrado
+  const repeat = () => {
+    if (target && getState() === 'found') sayFound(target)
+    else ask()
   }
 
   // El que se pide y otros, en un orden cualquiera
   const showPokemons = () => {
     round++
     missed = false
+    reward = ''
     clearAlbumReward(prize)
     cry.onended = null
     speechSynthesis.cancel()
@@ -89,7 +97,8 @@ const handleFind = () => {
   const choose = async (option: HTMLButtonElement, pokemon: GamePokemon) => {
     if (!target) return
 
-    // Ya encontrado: tocarlo otra vez lo vuelve a decir
+    // Ya encontrado: tocarlo otra vez lo vuelve a decir, con el premio (un
+    // doble toque corta la primera vez)
     if (getState() === 'found') {
       if (pokemon === target) sayFound(target)
       return
@@ -98,7 +107,8 @@ const handleFind = () => {
     // A la primera, va al álbum
     if (pokemon === target) {
       setState('found')
-      sayFound(target, missed ? '' : rewardAlbum(prize, [target.id]))
+      if (!missed) reward = rewardAlbum(prize, [target.id])
+      sayFound(target)
       return
     }
 
@@ -119,7 +129,7 @@ const handleFind = () => {
   options.forEach((option, index) =>
     option.addEventListener('click', () => choose(option, shown[index]))
   )
-  btnAsk.addEventListener('click', ask)
+  btnAsk.addEventListener('click', repeat)
   btnNext.addEventListener('click', () => {
     showPokemons()
     ask()

@@ -152,6 +152,8 @@ const plateStyle = (x: number) =>
       let shown: GameBerry[] = []
       // Si ya le ha ofrecido una que no quería: entonces no va al álbum
       let missed = false
+      // Lo que añade el álbum a la frase al acertar, si es nuevo o trae medalla
+      let reward = ''
       // Cada Pokémon es otra ronda: lo que quedara de la anterior se descarta
       let round = 0
 
@@ -164,8 +166,7 @@ const plateStyle = (x: number) =>
         if (pokemon && wanted) speak(`¡${pokemon.spokenName} quiere la baya ${wanted.color}!`)
       }
 
-      // reward: lo que añade el álbum, si es nuevo o trae medalla
-      const sayFed = (reward = '') => {
+      const sayFed = () => {
         if (!pokemon || !wanted) return
 
         const phrase = `¡Ñam, ñam! ¡A ${pokemon.spokenName} le encanta la baya ${wanted.color}!${reward}`
@@ -185,6 +186,7 @@ const plateStyle = (x: number) =>
       const showRound = () => {
         round++
         missed = false
+        reward = ''
         clearAlbumReward(prize)
         cry.onended = null
         speechSynthesis.cancel()
@@ -230,7 +232,8 @@ const plateStyle = (x: number) =>
           if (thisRound !== round) return
 
           setState('fed')
-          sayFed(missed ? '' : rewardAlbum(prize, [pokemon.id]))
+          if (!missed) reward = rewardAlbum(prize, [pokemon.id])
+          sayFed()
           return
         }
 
